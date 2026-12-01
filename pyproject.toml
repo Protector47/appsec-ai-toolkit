@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "appsec-ai-toolkit"
+version = "0.1.0"
+description = "Defensive AppSec helpers: config hardening checks, scanner triage, VAPT reports, STRIDE threat models, and Sigma rule drafts. LLM optional."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Protector47" }]
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0"]
+keywords = ["appsec", "security", "sast", "sca", "threat-modeling", "sigma", "hardening", "vapt"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Security",
+  "Environment :: Console",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+sigma = ["sigma-cli>=1.0"]
+
+[project.urls]
+Homepage = "https://github.com/Protector47/appsec-ai-toolkit"
+Issues = "https://github.com/Protector47/appsec-ai-toolkit/issues"
+
+[project.scripts]
+appsec-ai = "appsec_ai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+appsec_ai = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B"]

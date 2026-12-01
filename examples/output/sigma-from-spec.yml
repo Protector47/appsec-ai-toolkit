@@ -1,0 +1,49 @@
+title: Banking app beneficiary added and transfer within ten minutes (single event view)
+id: 8bf6dcd3-08b7-5ba4-8548-357e716db07e
+status: experimental
+description: Application audit event for a transfer to a beneficiary created in the same session. Pair with a correlation
+  rule or SIEM join on session ID for the full sequence.
+author: appsec-ai-toolkit (draft, review before use)
+date: '2026-12-01'
+tags:
+- attack.t1657
+logsource:
+  product: northwind
+  service: app_audit
+detection:
+  selection:
+    event.action: transfer.created
+    beneficiary.age_minutes|lt: 10
+  filter_main:
+    user.segment: corporate_treasury
+  condition: selection and not filter_main
+falsepositives:
+- Customers paying a new contact right after adding them
+level: medium
+---
+title: Outbound connection from database host to the internet
+id: dcb5d8e7-2c42-580d-abf0-438d3d54d898
+status: experimental
+description: Database servers should only talk to app subnets and backup targets.
+author: appsec-ai-toolkit (draft, review before use)
+date: '2026-12-01'
+tags:
+- attack.t1048
+logsource:
+  category: network_connection
+  product: linux
+detection:
+  selection:
+    Image|startswith:
+    - /usr/lib/postgresql/
+    - /usr/sbin/mysqld
+  filter_main:
+    DestinationIp|cidr:
+    - 10.0.0.0/8
+    - 172.16.0.0/12
+    - 192.168.0.0/16
+    - 127.0.0.0/8
+  condition: selection and not filter_main
+falsepositives:
+- Unknown, tune after a week in your SIEM
+level: high

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Web Application and API Security Assessment</title><style>
+body{font:15px/1.55 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0f172a;
+max-width:960px;margin:2rem auto;padding:0 1rem}
+h1{border-bottom:3px solid #0f172a;padding-bottom:.4rem}h2{margin-top:2.2rem;border-bottom:1px solid #cbd5e1}
+table{border-collapse:collapse;width:100%;margin:.8rem 0}
+th,td{border:1px solid #cbd5e1;padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{background:#f1f5f9}.sev{color:#fff;padding:.1rem .5rem;border-radius:4px;font-size:.85em;white-space:nowrap}
+pre{background:#0f172a;color:#e2e8f0;padding:.8rem;overflow:auto;border-radius:6px}code{font-size:.92em}
+.finding{border:1px solid #cbd5e1;border-radius:8px;padding:0 1rem 1rem;margin:1.2rem 0}.meta{color:#334155}
+@media print{.finding{page-break-inside:avoid}}
+</style></head><body>
+<h1>Web Application and API Security Assessment</h1>
+<table>
+<tr><th>Client</th><td>Northwind Payments (fictional)</td></tr>
+<tr><th>Application</th><td>Northwind customer portal and public REST API v2</td></tr>
+<tr><th>Assessment type</th><td>Grey box web application and API assessment</td></tr>
+<tr><th>Testing window</th><td>2026-11-16 to 2026-11-27</td></tr>
+<tr><th>Testers</th><td>A. Khan, S. Raza</td></tr>
+<tr><th>Prepared by</th><td>Protector47 AppSec</td></tr>
+<tr><th>Report version</th><td>1.0</td></tr>
+<tr><th>Overall risk</th><td><span class="sev" style="background:#7f1d1d">Critical</span></td></tr></table>
+<h2>Executive summary</h2>
+<p>Northwind Payments (fictional) engaged the assessment team for a grey box web application and API assessment of Northwind customer portal and public REST API v2 between 2026-11-16 and 2026-11-27. The assessment identified 6 findings (1 critical, 2 high, 1 medium, 2 low). 5 remain open. The overall residual risk is rated critical. The issues that matter most are: JWT signature not verified by the reporting service (NW-03); Broken object level authorization on account statements (NW-01); Transfer limit bypass through concurrent requests (NW-02). Critical findings should be fixed or mitigated within 7 days, before the next release.</p>
+<table><tr><th>Severity</th><th>Count</th><th>Open</th></tr>
+<tr><td><span class="sev" style="background:#7f1d1d">Critical</span></td><td>1</td><td>1</td></tr>
+<tr><td><span class="sev" style="background:#c2410c">High</span></td><td>2</td><td>2</td></tr>
+<tr><td><span class="sev" style="background:#b45309">Medium</span></td><td>1</td><td>1</td></tr>
+<tr><td><span class="sev" style="background:#1d4ed8">Low</span></td><td>2</td><td>1</td></tr>
+<tr><td><span class="sev" style="background:#475569">Info</span></td><td>0</td><td>0</td></tr>
+</table><h2>Scope and approach</h2>
+<p><strong>In scope</strong></p><ul><li>https://portal.northwind.example (customer portal, staging)</li><li>https://api.northwind.example/v2 (REST API, staging)</li><li>iOS and Android apps, build 4.12 (API traffic only)</li></ul>
+<p><strong>Out of scope</strong></p><ul><li>Production environment</li><li>Third party payment processor</li><li>Denial of service testing</li></ul>
+<p><strong>Methodology</strong></p><ul><li>OWASP Web Security Testing Guide v4.2</li><li>OWASP API Security Top 10 (2023)</li><li>Manual business logic review of transfer and beneficiary flows</li></ul>
+<p><strong>Limitations</strong></p><p>Testing ran against staging with synthetic data. Two days were lost to an environment outage, so the reporting module received a lighter review than planned.</p>
+<h2>Findings summary</h2>
+<table><tr><th>ID</th><th>Title</th><th>Severity</th><th>CVSS</th><th>Status</th><th>Fix within</th></tr>
+<tr><td><a href="#nw-03">NW-03</a></td><td>JWT signature not verified by the reporting service</td><td><span class="sev" style="background:#7f1d1d">Critical</span></td><td>9.1</td><td>in-progress</td><td>7 days</td></tr>
+<tr><td><a href="#nw-01">NW-01</a></td><td>Broken object level authorization on account statements</td><td><span class="sev" style="background:#c2410c">High</span></td><td>6.5</td><td>open</td><td>30 days</td></tr>
+<tr><td><a href="#nw-02">NW-02</a></td><td>Transfer limit bypass through concurrent requests</td><td><span class="sev" style="background:#c2410c">High</span></td><td>5.3</td><td>open</td><td>30 days</td></tr>
+<tr><td><a href="#nw-04">NW-04</a></td><td>Missing rate limiting on OTP verification</td><td><span class="sev" style="background:#b45309">Medium</span></td><td>6.5</td><td>open</td><td>90 days</td></tr>
+<tr><td><a href="#nw-05">NW-05</a></td><td>Verbose error messages expose stack traces</td><td><span class="sev" style="background:#1d4ed8">Low</span></td><td>n/a</td><td>open</td><td>180 days</td></tr>
+<tr><td><a href="#nw-06">NW-06</a></td><td>Session cookie missing SameSite attribute</td><td><span class="sev" style="background:#1d4ed8">Low</span></td><td>n/a</td><td>fixed</td><td>Closed</td></tr>
+</table>
+<h2>Detailed findings</h2>
+<section class="finding" id="nw-03"><h3>NW-03: JWT signature not verified by the reporting service</h3>
+<p class="meta"><span class="sev" style="background:#7f1d1d">Critical</span> &middot; CVSS 9.1 <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N</code> &middot; Status: in-progress &middot; API2:2023 Broken Authentication &middot; CWE-347</p>
+<p><strong>Affected</strong></p><ul><li><code>reporting-svc /internal/reports</code></li></ul>
+<h4>Description</h4><p>The reporting service decodes the access token without verifying the signature.</p>
+<h4>Impact</h4><p>Anyone who can reach the service can forge a token with any user or role claim.</p>
+<h4>Remediation</h4><p>Verify signature, issuer, audience, and expiry with the identity provider&#x27;s published keys. Reject tokens with alg none. Add a negative test with a tampered token.</p>
+</section>
+<section class="finding" id="nw-01"><h3>NW-01: Broken object level authorization on account statements</h3>
+<p class="meta"><span class="sev" style="background:#c2410c">High</span> &middot; CVSS 6.5 <code>CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N</code> &middot; Status: open &middot; API1:2023 Broken Object Level Authorization &middot; CWE-639</p>
+<p><strong>Affected</strong></p><ul><li><code>GET /v2/accounts/{accountId}/statements</code></li></ul>
+<h4>Description</h4><p>The statements endpoint checks that the caller is authenticated but does not check that the account belongs to the caller. Account IDs are sequential.</p>
+<h4>Impact</h4><p>Any customer can download other customers&#x27; statements, which include names, balances, and transaction history. This is a reportable personal data breach in most jurisdictions.</p>
+<h4>Steps to reproduce</h4><ol><li>Log in as test customer A and note an account ID owned by test customer B.</li><li>Request B&#x27;s statements with A&#x27;s session.</li><li>The API returns B&#x27;s statements with HTTP 200.</li></ol>
+<h4>Evidence</h4><pre>GET /v2/accounts/100482/statements  (session: customer A)
+HTTP/1.1 200 OK
+{&quot;accountId&quot;:100482,&quot;owner&quot;:&quot;Customer B&quot;,&quot;items&quot;:[...]}</pre>
+<h4>Remediation</h4><p>Enforce ownership in the data access layer: look up the account by ID and owner ID from the session, and return 404 when they do not match. Add an authorization test for every object route. Consider non-sequential public identifiers as defence in depth.</p>
+<h4>References</h4><ul><li><a href="https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/">https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/</a></li></ul>
+</section>
+<section class="finding" id="nw-02"><h3>NW-02: Transfer limit bypass through concurrent requests</h3>
+<p class="meta"><span class="sev" style="background:#c2410c">High</span> &middot; CVSS 5.3 <code>CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N</code> &middot; Status: open &middot; Business logic &middot; CWE-362</p>
+<p><strong>Affected</strong></p><ul><li><code>POST /v2/transfers</code></li></ul>
+<h4>Description</h4><p>The daily transfer limit is checked before the transfer is written, without a lock or atomic update. Parallel requests all pass the check.</p>
+<h4>Impact</h4><p>A customer, or an attacker holding a customer session, can move more than the daily limit, which defeats a fraud control the bank relies on.</p>
+<h4>Steps to reproduce</h4><ol><li>Set a test account&#x27;s remaining daily limit to 1,000.</li><li>Send five 900 transfers at the same time from the test account.</li><li>Four transfers succeed and the limit is exceeded.</li></ol>
+<h4>Remediation</h4><p>Make the limit check and the debit one atomic operation (a conditional update or a row lock on the limit record), and require an idempotency key on transfer requests.</p>
+</section>
+<section class="finding" id="nw-04"><h3>NW-04: Missing rate limiting on OTP verification</h3>
+<p class="meta"><span class="sev" style="background:#b45309">Medium</span> &middot; CVSS 6.5 <code>CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N</code> &middot; Status: open &middot; API4:2023 Unrestricted Resource Consumption &middot; CWE-307</p>
+<p><strong>Affected</strong></p><ul><li><code>POST /v2/auth/otp/verify</code></li></ul>
+<h4>Description</h4><p>The OTP verification endpoint accepts unlimited attempts for the same challenge.</p>
+<h4>Impact</h4><p>A six digit OTP can be guessed within its validity window, which weakens the second factor.</p>
+<h4>Remediation</h4><p>Allow at most five attempts per challenge, then invalidate it. Add per account and per IP throttling and alert on repeated failures.</p>
+</section>
+<section class="finding" id="nw-05"><h3>NW-05: Verbose error messages expose stack traces</h3>
+<p class="meta"><span class="sev" style="background:#1d4ed8">Low</span> &middot; Status: open &middot; A05:2021 Security Misconfiguration &middot; CWE-209</p>
+<p><strong>Affected</strong></p><ul><li><code>https://portal.northwind.example/*</code></li></ul>
+<h4>Description</h4><p>Unhandled exceptions return a full stack trace including framework versions and file paths.</p>
+<h4>Remediation</h4><p>Return a generic error page with a correlation ID and log details server side only.</p>
+</section>
+<section class="finding" id="nw-06"><h3>NW-06: Session cookie missing SameSite attribute</h3>
+<p class="meta"><span class="sev" style="background:#1d4ed8">Low</span> &middot; Status: fixed &middot; A01:2021 Broken Access Control &middot; CWE-1275</p>
+<p><strong>Affected</strong></p><ul><li><code>portal session cookie</code></li></ul>
+<h4>Description</h4><p>The session cookie was set without SameSite. Fixed during the engagement and verified on retest.</p>
+<h4>Remediation</h4><p>Set SameSite=Lax (or Strict) together with Secure and HttpOnly.</p>
+</section>
+<h2>Remediation plan</h2>
+<table><tr><th>Priority</th><th>Finding</th><th>Target</th></tr>
+<tr><td><span class="sev" style="background:#7f1d1d">Critical</span></td><td>NW-03: JWT signature not verified by the reporting service</td><td>7 days from report date</td></tr>
+<tr><td><span class="sev" style="background:#c2410c">High</span></td><td>NW-01: Broken object level authorization on account statements</td><td>30 days from report date</td></tr>
+<tr><td><span class="sev" style="background:#c2410c">High</span></td><td>NW-02: Transfer limit bypass through concurrent requests</td><td>30 days from report date</td></tr>
+<tr><td><span class="sev" style="background:#b45309">Medium</span></td><td>NW-04: Missing rate limiting on OTP verification</td><td>90 days from report date</td></tr>
+<tr><td><span class="sev" style="background:#1d4ed8">Low</span></td><td>NW-05: Verbose error messages expose stack traces</td><td>180 days from report date</td></tr>
+</table>
+</body></html>

@@ -1,0 +1,22 @@
+services:
+  web:
+    image: registry.example.test/shop-web:3.2.0
+    ports:
+      - "8080:8080"
+    environment:
+      LOG_LEVEL: info
+    secrets:
+      - api_key
+  db:
+    image: postgres:16.4
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+secrets:
+  api_key:
+    file: ./secrets/api_key.txt
+  db_password:
+    file: ./secrets/db_password.txt

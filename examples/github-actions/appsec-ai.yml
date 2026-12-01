@@ -1,0 +1,64 @@
+# Example workflow for your own repository. Copy to .github/workflows/ and adjust paths.
+# It runs config-check on your infrastructure files and uploads SARIF to code scanning,
+# then triages semgrep and osv-scanner output into the job summary.
+name: appsec-ai
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  hardening:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install appsec-ai
+        run: pip install "appsec-ai-toolkit @ git+https://github.com/Protector47/appsec-ai-toolkit@main"
+      - name: Config hardening checks
+        run: appsec-ai config-check deploy/ docker/ --format sarif -o config-check.sarif
+      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: config-check.sarif
+          category: appsec-ai-config-check
+      - name: Fail on critical misconfigurations
+        run: appsec-ai config-check deploy/ docker/ --min-severity high --fail-on critical
+
+  triage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          pip install semgrep "appsec-ai-toolkit @ git+https://github.com/Protector47/appsec-ai-toolkit@main"
+          curl -sSfL -o osv-scanner https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          chmod +x osv-scanner
+      - name: Scan your own code
+        run: |
+          semgrep scan --config p/default --json -o semgrep.json || true
+          ./osv-scanner scan source -r . --format json > osv.json || true
+      - name: Triage
+        env:
+          # Optional. Leave unset to use the offline rules only.
+          APPSEC_AI_PROVIDER: ${{ vars.APPSEC_AI_PROVIDER }}
+          APPSEC_AI_API_KEY: ${{ secrets.APPSEC_AI_API_KEY }}
+        run: |
+          appsec-ai triage semgrep.json osv.json -o triage.md
+          cat triage.md >> "$GITHUB_STEP_SUMMARY"
+          appsec-ai triage semgrep.json osv.json --format json --fail-on high > /dev/null

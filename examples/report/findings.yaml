@@ -1,0 +1,134 @@
+# Fictional engagement used to demonstrate the report generator.
+engagement:
+  title: Web Application and API Security Assessment
+  client: Northwind Payments (fictional)
+  application: Northwind customer portal and public REST API v2
+  type: Grey box web application and API assessment
+  start: 2026-11-16
+  end: 2026-11-27
+  version: "1.0"
+  prepared_by: Protector47 AppSec
+  testers: [A. Khan, S. Raza]
+  scope:
+    - https://portal.northwind.example (customer portal, staging)
+    - https://api.northwind.example/v2 (REST API, staging)
+    - iOS and Android apps, build 4.12 (API traffic only)
+  out_of_scope:
+    - Production environment
+    - Third party payment processor
+    - Denial of service testing
+  methodology:
+    - OWASP Web Security Testing Guide v4.2
+    - OWASP API Security Top 10 (2023)
+    - Manual business logic review of transfer and beneficiary flows
+  limitations: >-
+    Testing ran against staging with synthetic data. Two days were lost to an environment outage,
+    so the reporting module received a lighter review than planned.
+
+findings:
+  - id: NW-01
+    title: Broken object level authorization on account statements
+    cvss: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N
+    severity: high
+    category: "API1:2023 Broken Object Level Authorization"
+    cwe: CWE-639
+    affected:
+      - GET /v2/accounts/{accountId}/statements
+    description: >-
+      The statements endpoint checks that the caller is authenticated but does not check that the
+      account belongs to the caller. Account IDs are sequential.
+    impact: >-
+      Any customer can download other customers' statements, which include names, balances, and
+      transaction history. This is a reportable personal data breach in most jurisdictions.
+    steps:
+      - Log in as test customer A and note an account ID owned by test customer B.
+      - Request B's statements with A's session.
+      - The API returns B's statements with HTTP 200.
+    evidence: |
+      GET /v2/accounts/100482/statements  (session: customer A)
+      HTTP/1.1 200 OK
+      {"accountId":100482,"owner":"Customer B","items":[...]}
+    remediation: >-
+      Enforce ownership in the data access layer: look up the account by ID and owner ID from the
+      session, and return 404 when they do not match. Add an authorization test for every object
+      route. Consider non-sequential public identifiers as defence in depth.
+    references:
+      - https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/
+
+  - id: NW-02
+    title: Transfer limit bypass through concurrent requests
+    cvss: CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:H/A:N
+    severity: high
+    category: "Business logic"
+    cwe: CWE-362
+    affected:
+      - POST /v2/transfers
+    description: >-
+      The daily transfer limit is checked before the transfer is written, without a lock or atomic
+      update. Parallel requests all pass the check.
+    impact: >-
+      A customer, or an attacker holding a customer session, can move more than the daily limit,
+      which defeats a fraud control the bank relies on.
+    steps:
+      - Set a test account's remaining daily limit to 1,000.
+      - Send five 900 transfers at the same time from the test account.
+      - Four transfers succeed and the limit is exceeded.
+    remediation: >-
+      Make the limit check and the debit one atomic operation (a conditional update or a row lock on
+      the limit record), and require an idempotency key on transfer requests.
+
+  - id: NW-03
+    title: JWT signature not verified by the reporting service
+    cvss: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N
+    category: "API2:2023 Broken Authentication"
+    cwe: CWE-347
+    status: in-progress
+    affected:
+      - reporting-svc /internal/reports
+    description: >-
+      The reporting service decodes the access token without verifying the signature.
+    impact: >-
+      Anyone who can reach the service can forge a token with any user or role claim.
+    remediation: >-
+      Verify signature, issuer, audience, and expiry with the identity provider's published keys.
+      Reject tokens with alg none. Add a negative test with a tampered token.
+
+  - id: NW-04
+    title: Missing rate limiting on OTP verification
+    cvss: CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N
+    category: "API4:2023 Unrestricted Resource Consumption"
+    cwe: CWE-307
+    affected:
+      - POST /v2/auth/otp/verify
+    description: >-
+      The OTP verification endpoint accepts unlimited attempts for the same challenge.
+    impact: >-
+      A six digit OTP can be guessed within its validity window, which weakens the second factor.
+    remediation: >-
+      Allow at most five attempts per challenge, then invalidate it. Add per account and per IP
+      throttling and alert on repeated failures.
+
+  - id: NW-05
+    title: Verbose error messages expose stack traces
+    severity: low
+    category: "A05:2021 Security Misconfiguration"
+    cwe: CWE-209
+    affected:
+      - https://portal.northwind.example/*
+    description: >-
+      Unhandled exceptions return a full stack trace including framework versions and file paths.
+    remediation: >-
+      Return a generic error page with a correlation ID and log details server side only.
+
+  - id: NW-06
+    title: Session cookie missing SameSite attribute
+    severity: low
+    status: fixed
+    category: "A01:2021 Broken Access Control"
+    cwe: CWE-1275
+    affected:
+      - portal session cookie
+    description: >-
+      The session cookie was set without SameSite. Fixed during the engagement and verified on retest.
+    remediation: >-
+      Set SameSite=Lax (or Strict) together with Secure and HttpOnly.

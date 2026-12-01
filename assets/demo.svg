@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="500" viewBox="0 0 1100 500" role="img" aria-label="Terminal session using appsec-ai">
+<rect width="1100" height="500" rx="10" fill="#0b1220"/>
+<rect width="1100" height="34" rx="10" fill="#1e293b"/>
+<circle cx="22" cy="17" r="6" fill="#f87171"/><circle cx="42" cy="17" r="6" fill="#fbbf24"/><circle cx="62" cy="17" r="6" fill="#34d399"/>
+<text x="550.0" y="22" fill="#94a3b8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" text-anchor="middle">appsec-ai demo</text>
+<g font-family="Consolas, Menlo, monospace" font-size="13.5" xml:space="preserve">
+<text x="18" y="60"><tspan fill="#14b8a6">$ </tspan><tspan fill="#f8fafc">appsec-ai config-check examples/configs/insecure --min-severity critical</tspan></text>
+<text x="18" y="81" fill="#5eead4">[CRITICAL] K8S001 deployment.yaml:21 Privileged container</text>
+<text x="18" y="102" fill="#5eead4">[CRITICAL] K8S007 deployment.yaml:35 hostPath volume</text>
+<text x="18" y="123" fill="#5eead4">[CRITICAL] CMP002 docker-compose.yml:11 Docker socket mounted</text>
+<text x="18" y="144" fill="#5eead4">[CRITICAL] CMP001 docker-compose.yml:20 Privileged service</text>
+<text x="18" y="165" fill="#5eead4">[CRITICAL] IAM001 iam-policy.json:5 Full admin: Action * on Resource *</text>
+<text x="18" y="186" fill="#5eead4">[CRITICAL] IAM003 iam-policy.json:17 Public principal without condition</text>
+<text x="18" y="207" fill="#5eead4">[CRITICAL] SSH003 sshd_config:5 Empty passwords permitted</text>
+<text x="18" y="228" fill="#94a3b8">7 issue(s): 7 critical, 0 high, 0 medium, 0 low, 0 info</text>
+<text x="18" y="249"><tspan fill="#14b8a6">$ </tspan><tspan fill="#f8fafc">appsec-ai triage examples/scanner-output/*.json | sed -n 9,12p</tspan></text>
+<text x="18" y="270" fill="#5eead4">| 1 | 92 | High | secret | AWS Access Key ID Value detected. | 1 | Likely real |</text>
+<text x="18" y="291" fill="#5eead4">| 2 | 81.6 | Critical | sca | 1 advisory in zlib1g 1:1.2.13.dfsg-1 | 1 | Needs review |</text>
+<text x="18" y="312" fill="#5eead4">| 3 | 74 | High | sca | 2 advisories in jinja2 3.1.2 | 2 | Likely real |</text>
+<text x="18" y="333" fill="#5eead4">| 4 | 67 | High | sca | 1 advisory in libc6 2.36-9+deb12u4 | 1 | Likely real |</text>
+<text x="18" y="354"><tspan fill="#14b8a6">$ </tspan><tspan fill="#f8fafc">appsec-ai sigma --describe &quot;aws console login without mfa&quot; --check | head -3</tspan></text>
+<text x="18" y="375" fill="#94a3b8">note: Matched built-in template &#x27;AWS console login without MFA&#x27;. Adjust fields to your log pipeline.</text>
+<text x="18" y="396" fill="#94a3b8">sigma check passed: AWS console login without MFA</text>
+<text x="18" y="417" fill="#5eead4">title: AWS console login without MFA</text>
+<text x="18" y="438" fill="#5eead4">id: b67a36ba-d731-563f-af27-a92fb1db4aed</text>
+<text x="18" y="459" fill="#5eead4">status: experimental</text>
+</g>
+</svg>

@@ -1,0 +1,23 @@
+# Example only: a deliberately weak compose file.
+services:
+  web:
+    image: registry.example.test/shop-web
+    ports:
+      - "8080:8080"
+    environment:
+      - API_KEY=sk_live_example_not_real
+      - LOG_LEVEL=debug
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+  db:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_PASSWORD: postgres
+  agent:
+    image: registry.example.test/metrics-agent:1.2.0
+    privileged: true
+    network_mode: host
+    cap_add:
+      - SYS_ADMIN

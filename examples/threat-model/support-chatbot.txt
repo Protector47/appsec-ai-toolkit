@@ -1,0 +1,5 @@
+A React single page app lets customers chat with an AI assistant built on OpenAI. The Node API
+retrieves the customer's past tickets from PostgreSQL and passes them to the LLM as context.
+Customers can upload screenshots, which go to an S3 bucket. Each business customer is a tenant
+and agents from one tenant must never see another tenant's tickets. Support admins use a
+dashboard to review conversations.

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="AppSec AI Toolkit banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#13233f"/>
+    </linearGradient>
+    <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14b8a6"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" fill="url(#bg)"/>
+  <g transform="translate(70 40) scale(0.86)">
+    <path d="M128 30 L206 60 V122 C206 170 174 206 128 226 C82 206 50 170 50 122 V60 Z" fill="url(#shield)"/>
+    <path d="M128 48 L190 72 V122 C190 160 165 190 128 207 C91 190 66 160 66 122 V72 Z" fill="#0b1220"/>
+    <g stroke="#5eead4" stroke-width="5" stroke-linecap="round" fill="none">
+      <path d="M92 104 l18 16 -18 16"/>
+      <path d="M120 140 h26"/>
+    </g>
+    <g fill="#5eead4"><circle cx="168" cy="96" r="7"/><circle cx="168" cy="132" r="7"/><circle cx="150" cy="168" r="7"/></g>
+    <g stroke="#5eead4" stroke-width="3" fill="none" opacity="0.8"><path d="M168 103 v22"/><path d="M164 138 l-10 24"/></g>
+  </g>
+  <text x="330" y="128" fill="#f8fafc" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="52" font-weight="700">AppSec AI Toolkit</text>
+  <text x="332" y="172" fill="#cbd5e1" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21">Hardening checks, scanner triage, VAPT reports, threat models, Sigma drafts</text>
+  <g font-family="Consolas, Menlo, monospace" font-size="16" fill="#5eead4">
+    <rect x="330" y="200" width="150" height="34" rx="6" fill="#0f172a" stroke="#1e3a5f"/>
+    <text x="344" y="223">config-check</text>
+    <rect x="492" y="200" width="88" height="34" rx="6" fill="#0f172a" stroke="#1e3a5f"/>
+    <text x="507" y="223">triage</text>
+    <rect x="592" y="200" width="88" height="34" rx="6" fill="#0f172a" stroke="#1e3a5f"/>
+    <text x="607" y="223">report</text>
+    <rect x="692" y="200" width="146" height="34" rx="6" fill="#0f172a" stroke="#1e3a5f"/>
+    <text x="706" y="223">threat-model</text>
+    <rect x="850" y="200" width="80" height="34" rx="6" fill="#0f172a" stroke="#1e3a5f"/>
+    <text x="866" y="223">sigma</text>
+  </g>
+  <text x="332" y="266" fill="#94a3b8" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15">Runs on your own files and scanner output. LLM optional, offline by default.</text>
+</svg>

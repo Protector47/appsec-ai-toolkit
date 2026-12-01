@@ -1,0 +1,56 @@
+system: Northwind payments API
+description: >-
+  Customers use the mobile app and web portal to view balances and send transfers. The API runs on
+  Kubernetes, stores accounts in PostgreSQL, publishes transfer events to Kafka, and receives
+  settlement webhooks from the payment processor. Support staff use an internal admin console.
+components:
+  - name: Customer
+    type: external_entity
+    tags: [client]
+  - name: Mobile app
+    type: external_entity
+    tags: [client, mobile]
+  - name: Payments API
+    type: process
+    tags: [internet-facing, api, auth, payment, multi-tenant]
+  - name: Admin console
+    type: process
+    tags: [admin, auth]
+  - name: Accounts DB
+    type: data_store
+    tags: [database, pii]
+  - name: Transfer events
+    type: data_store
+    tags: [queue]
+  - name: Payment processor
+    type: external_entity
+    tags: [payment, webhook]
+trust_boundaries:
+  - name: Internet
+    components: [Customer, Mobile app, Payment processor]
+  - name: Cluster
+    components: [Payments API, Admin console, Accounts DB, Transfer events]
+flows:
+  - from: Customer
+    to: Mobile app
+    data: credentials, transfer instructions
+  - from: Mobile app
+    to: Payments API
+    data: access token, transfer requests
+    protocol: HTTPS
+  - from: Payments API
+    to: Accounts DB
+    data: balances, customer profile
+    protocol: TLS
+  - from: Payments API
+    to: Transfer events
+    data: transfer events
+    protocol: TCP
+  - from: Payment processor
+    to: Payments API
+    data: settlement webhooks
+    protocol: HTTPS
+  - from: Admin console
+    to: Accounts DB
+    data: customer lookups
+    protocol: TLS

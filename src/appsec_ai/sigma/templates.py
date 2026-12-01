@@ -1,0 +1,217 @@
+"""Behaviour templates used when the input is a short description and no LLM is configured.
+
+Each template is a behaviour spec (the same format accepted from YAML files).
+Field names follow the Sigma taxonomy for each log source.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+TEMPLATES: list[dict[str, Any]] = [
+    {
+        "keywords": ["powershell", "encoded", "enc", "base64", "encodedcommand"],
+        "title": "PowerShell started with an encoded command",
+        "description": "Detects powershell.exe or pwsh.exe launched with -EncodedCommand, which is common in "
+        "malicious loaders and rare in legitimate admin work.",
+        "logsource": {"category": "process_creation", "product": "windows"},
+        "endswith": {"Image": ["\\powershell.exe", "\\pwsh.exe"]},
+        "contains": {"CommandLine": [" -enc ", " -EncodedCommand ", " -ec "]},
+        "level": "high",
+        "attack": ["T1059.001", "T1027"],
+        "falsepositives": ["Configuration management agents that wrap scripts in base64"],
+    },
+    {
+        "keywords": ["failed", "logon", "login", "brute", "force", "password", "windows", "4625"],
+        "title": "Failed network logon on Windows",
+        "description": "Failed logon over the network or RDP. Use with a correlation rule or SIEM threshold to catch "
+        "password guessing against one account or spraying across many.",
+        "logsource": {"product": "windows", "service": "security"},
+        "match": {"EventID": 4625, "LogonType": [3, 10]},
+        "level": "low",
+        "attack": ["T1110"],
+        "falsepositives": ["Users with expired passwords", "Service accounts with stale credentials"],
+    },
+    {
+        "keywords": ["admin", "administrators", "group", "added", "member", "local", "privilege", "4732"],
+        "title": "Account added to local Administrators group",
+        "description": "A member was added to the built-in Administrators group.",
+        "logsource": {"product": "windows", "service": "security"},
+        "match": {"EventID": 4732, "TargetSid": "S-1-5-32-544"},
+        "level": "medium",
+        "attack": ["T1098"],
+        "falsepositives": ["Approved helpdesk changes, which should map to a ticket"],
+    },
+    {
+        "keywords": ["log", "cleared", "audit", "event", "wipe", "1102", "clear"],
+        "title": "Windows security event log cleared",
+        "description": "The Security log was cleared, which removes evidence and is rarely needed in production.",
+        "logsource": {"product": "windows", "service": "security"},
+        "match": {"EventID": 1102},
+        "level": "high",
+        "attack": ["T1070.001"],
+        "falsepositives": ["Lab or golden image rebuilds"],
+    },
+    {
+        "keywords": ["scheduled", "task", "persistence", "schtasks", "4698"],
+        "title": "Scheduled task created",
+        "description": "A scheduled task was registered. Review the task name, author, and action.",
+        "logsource": {"product": "windows", "service": "security"},
+        "match": {"EventID": 4698},
+        "level": "low",
+        "attack": ["T1053.005"],
+        "falsepositives": ["Software installers and update agents"],
+    },
+    {
+        "keywords": ["web", "shell", "webshell", "spawned", "nginx", "apache", "httpd", "linux", "bash", "sh"],
+        "title": "Shell spawned by a web server process on Linux",
+        "description": "A shell started as a child of the web server, which suggests command execution through the "
+        "web application.",
+        "logsource": {"category": "process_creation", "product": "linux"},
+        "endswith": {
+            "ParentImage": ["/nginx", "/httpd", "/apache2", "/php-fpm", "/java", "/node"],
+            "Image": ["/sh", "/bash", "/dash", "/zsh"],
+        },
+        "level": "high",
+        "attack": ["T1505.003", "T1059.004"],
+        "falsepositives": ["Applications that legitimately shell out, which should be allowlisted by CommandLine"],
+    },
+    {
+        "keywords": ["aws", "console", "login", "mfa", "without", "cloudtrail", "signin"],
+        "title": "AWS console login without MFA",
+        "description": "A successful AWS console sign-in where MFA was not used.",
+        "logsource": {"product": "aws", "service": "cloudtrail"},
+        "match": {
+            "eventSource": "signin.amazonaws.com",
+            "eventName": "ConsoleLogin",
+            "additionalEventData.MFAUsed": "No",
+            "responseElements.ConsoleLogin": "Success",
+        },
+        "level": "medium",
+        "attack": ["T1078.004"],
+        "falsepositives": ["Federated SSO users, where MFA is enforced at the identity provider"],
+    },
+    {
+        "keywords": ["cloudtrail", "stop", "logging", "delete", "trail", "disable", "aws"],
+        "title": "AWS CloudTrail logging stopped or deleted",
+        "description": "A trail was stopped, deleted, or had its configuration changed.",
+        "logsource": {"product": "aws", "service": "cloudtrail"},
+        "match": {
+            "eventSource": "cloudtrail.amazonaws.com",
+            "eventName": ["StopLogging", "DeleteTrail", "UpdateTrail", "PutEventSelectors"],
+        },
+        "level": "high",
+        "attack": ["T1562.008"],
+        "falsepositives": ["Planned changes by the cloud platform team"],
+    },
+    {
+        "keywords": ["s3", "bucket", "public", "policy", "acl", "aws", "exposed"],
+        "title": "AWS S3 bucket policy or public access block changed",
+        "description": "Bucket policy, ACL, or public access block changed. Review whether the bucket became public.",
+        "logsource": {"product": "aws", "service": "cloudtrail"},
+        "match": {
+            "eventSource": "s3.amazonaws.com",
+            "eventName": [
+                "PutBucketPolicy",
+                "PutBucketAcl",
+                "DeleteBucketPublicAccessBlock",
+                "PutBucketPublicAccessBlock",
+            ],
+        },
+        "level": "medium",
+        "attack": ["T1530"],
+        "falsepositives": ["Infrastructure as code pipelines, filter by their role ARN"],
+    },
+    {
+        "keywords": ["access", "key", "created", "iam", "aws", "credential", "createaccesskey"],
+        "title": "AWS IAM access key created",
+        "description": "A long-lived IAM access key was created.",
+        "logsource": {"product": "aws", "service": "cloudtrail"},
+        "match": {"eventSource": "iam.amazonaws.com", "eventName": "CreateAccessKey"},
+        "level": "medium",
+        "attack": ["T1098.001"],
+        "falsepositives": ["Break glass procedures that are documented"],
+    },
+    {
+        "keywords": ["okta", "mfa", "factor", "deactivated", "reset", "removed"],
+        "title": "Okta MFA factor deactivated or reset",
+        "description": "An MFA factor was removed from a user, which often precedes account takeover.",
+        "logsource": {"product": "okta", "service": "okta"},
+        "match": {"eventtype": ["user.mfa.factor.deactivate", "user.mfa.factor.reset_all"]},
+        "level": "medium",
+        "attack": ["T1556.006"],
+        "falsepositives": ["Helpdesk resets after verified device loss"],
+    },
+    {
+        "keywords": ["okta", "admin", "role", "privilege", "granted", "assigned"],
+        "title": "Okta administrator privilege granted",
+        "description": "A user or group was granted an Okta admin role.",
+        "logsource": {"product": "okta", "service": "okta"},
+        "match": {"eventtype": ["user.account.privilege.grant", "group.privilege.grant"]},
+        "level": "high",
+        "attack": ["T1098.003"],
+        "falsepositives": ["Approved access requests"],
+    },
+    {
+        "keywords": ["kubernetes", "k8s", "exec", "pod", "kubectl", "shell"],
+        "title": "Kubernetes exec into a pod",
+        "description": "Someone opened an exec session into a running pod. In production this should be rare and "
+        "tied to an incident or change.",
+        "logsource": {"product": "kubernetes", "service": "audit"},
+        "match": {"verb": "create", "objectRef.resource": "pods", "objectRef.subresource": "exec"},
+        "level": "medium",
+        "attack": ["T1609"],
+        "falsepositives": ["On-call debugging, which should be time boxed and logged"],
+    },
+    {
+        "keywords": ["kubernetes", "k8s", "secrets", "list", "read", "get", "secret"],
+        "title": "Kubernetes secrets listed",
+        "description": "A principal listed secrets across a namespace or the cluster.",
+        "logsource": {"product": "kubernetes", "service": "audit"},
+        "match": {"verb": "list", "objectRef.resource": "secrets"},
+        "level": "medium",
+        "attack": ["T1552.007"],
+        "falsepositives": ["Controllers and operators that watch secrets, filter by service account"],
+    },
+    {
+        "keywords": ["path", "traversal", "directory", "web", "url", "dot", "../", "lfi"],
+        "title": "Path traversal sequences in web requests",
+        "description": "Requests with directory traversal sequences in the URI. Many will be blocked noise; "
+        "a 200 response deserves a look.",
+        "logsource": {"category": "webserver"},
+        "contains": {"cs-uri-query": ["../", "..%2f", "%2e%2e/", "%2e%2e%2f", "..\\"]},
+        "level": "medium",
+        "attack": ["T1190"],
+        "falsepositives": ["Vulnerability scanners you run yourself, filter by their source IP"],
+    },
+    {
+        "keywords": ["env", "git", "sensitive", "file", "config", "dotfile", "web", "exposed"],
+        "title": "Requests for sensitive files on a web server",
+        "description": "Requests for files that should never be served, such as .env, .git/config, or backups.",
+        "logsource": {"category": "webserver"},
+        "endswith": {
+            "cs-uri-stem": [
+                "/.env",
+                "/.git/config",
+                "/.git/HEAD",
+                "/wp-config.php.bak",
+                "/.aws/credentials",
+                "/id_rsa",
+                ".sql.gz",
+            ]
+        },
+        "level": "medium",
+        "attack": ["T1083"],
+        "falsepositives": ["Internet background noise. Escalate when the status code is 200"],
+    },
+    {
+        "keywords": ["github", "branch", "protection", "disabled", "removed", "audit", "repository"],
+        "title": "GitHub branch protection removed",
+        "description": "Branch protection was deleted on a repository.",
+        "logsource": {"product": "github", "service": "audit"},
+        "match": {"action": "protected_branch.destroy"},
+        "level": "high",
+        "attack": ["T1562"],
+        "falsepositives": ["Repository archival, which should be ticketed"],
+    },
+]

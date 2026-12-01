@@ -1,0 +1,29 @@
+# Behaviour specs: one YAML document per rule. Field names follow your log source.
+title: Banking app beneficiary added and transfer within ten minutes (single event view)
+description: >-
+  Application audit event for a transfer to a beneficiary created in the same session. Pair with a
+  correlation rule or SIEM join on session ID for the full sequence.
+logsource:
+  product: northwind
+  service: app_audit
+match:
+  event.action: transfer.created
+  beneficiary.age_minutes|lt: 10
+exclude:
+  user.segment: corporate_treasury
+level: medium
+attack: [T1657]
+falsepositives:
+  - Customers paying a new contact right after adding them
+---
+title: Outbound connection from database host to the internet
+description: Database servers should only talk to app subnets and backup targets.
+logsource:
+  category: network_connection
+  product: linux
+startswith:
+  Image: ["/usr/lib/postgresql/", "/usr/sbin/mysqld"]
+exclude:
+  DestinationIp|cidr: ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8"]
+level: high
+attack: [T1048]

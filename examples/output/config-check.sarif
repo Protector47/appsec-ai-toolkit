@@ -1,0 +1,1580 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "appsec-ai config-check",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/Protector47/appsec-ai-toolkit",
+          "rules": [
+            {
+              "id": "K8S001",
+              "name": "Privileged container",
+              "shortDescription": {
+                "text": "Privileged container"
+              },
+              "help": {
+                "text": "Remove `privileged: true`. Grant specific capabilities if truly needed."
+              },
+              "properties": {
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "K8S007",
+              "name": "hostPath volume",
+              "shortDescription": {
+                "text": "hostPath volume"
+              },
+              "help": {
+                "text": "Use a PersistentVolumeClaim, configMap, or emptyDir instead of mounting the node filesystem."
+              },
+              "properties": {
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "CMP002",
+              "name": "Docker socket mounted",
+              "shortDescription": {
+                "text": "Docker socket mounted"
+              },
+              "help": {
+                "text": "Do not mount the Docker socket. It is root on the host. Use a socket proxy with a strict allowlist."
+              },
+              "properties": {
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "CMP001",
+              "name": "Privileged service",
+              "shortDescription": {
+                "text": "Privileged service"
+              },
+              "help": {
+                "text": "Remove `privileged: true` and add only the capabilities you need."
+              },
+              "properties": {
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "IAM001",
+              "name": "Full admin: Action * on Resource *",
+              "shortDescription": {
+                "text": "Full admin: Action * on Resource *"
+              },
+              "help": {
+                "text": "Replace with the specific actions and resource ARNs the workload uses. IAM Access Analyzer can generate a policy from CloudTrail activity."
+              },
+              "properties": {
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "IAM003",
+              "name": "Public principal without condition",
+              "shortDescription": {
+                "text": "Public principal without condition"
+              },
+              "help": {
+                "text": "Restrict Principal to specific accounts or add a Condition such as aws:SourceArn, aws:SourceAccount, or aws:PrincipalOrgID."
+              },
+              "properties": {
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "SSH003",
+              "name": "Empty passwords permitted",
+              "shortDescription": {
+                "text": "Empty passwords permitted"
+              },
+              "help": {
+                "text": "Set `PermitEmptyPasswords no`."
+              },
+              "properties": {
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "DKR001",
+              "name": "Container runs as root",
+              "shortDescription": {
+                "text": "Container runs as root"
+              },
+              "help": {
+                "text": "Create an unprivileged user and add `USER app` (or a numeric UID) before CMD."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "DKR004",
+              "name": "Secret-like value in ENV",
+              "shortDescription": {
+                "text": "Secret-like value in ENV"
+              },
+              "help": {
+                "text": "Use BuildKit secrets (`RUN --mount=type=secret`) or inject at runtime. ENV and ARG values persist in image history."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "DKR005",
+              "name": "Pipe-to-shell install",
+              "shortDescription": {
+                "text": "Pipe-to-shell install"
+              },
+              "help": {
+                "text": "Download the script, verify its checksum or signature, then run it."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "K8S006",
+              "name": "hostNetwork enabled",
+              "shortDescription": {
+                "text": "hostNetwork enabled"
+              },
+              "help": {
+                "text": "Remove `hostNetwork: true`. Host namespaces break the container boundary."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "K8S003",
+              "name": "Container runs as UID 0",
+              "shortDescription": {
+                "text": "Container runs as UID 0"
+              },
+              "help": {
+                "text": "Run as a non-zero UID and set `runAsNonRoot: true`."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "K8S005",
+              "name": "Dangerous capability added",
+              "shortDescription": {
+                "text": "Dangerous capability added"
+              },
+              "help": {
+                "text": "Drop the capability. Restricted profile allows only NET_BIND_SERVICE."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "K8S011",
+              "name": "Secret in plain env value",
+              "shortDescription": {
+                "text": "Secret in plain env value"
+              },
+              "help": {
+                "text": "Use `valueFrom.secretKeyRef` or a mounted secret."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CMP005",
+              "name": "Secret in plain environment value",
+              "shortDescription": {
+                "text": "Secret in plain environment value"
+              },
+              "help": {
+                "text": "Use compose `secrets:` or an env file kept out of version control."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CMP003",
+              "name": "Host network mode",
+              "shortDescription": {
+                "text": "Host network mode"
+              },
+              "help": {
+                "text": "Use a bridge network and publish only the ports you need."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CMP007",
+              "name": "Dangerous capability added",
+              "shortDescription": {
+                "text": "Dangerous capability added"
+              },
+              "help": {
+                "text": "Remove the capability, or isolate the service on its own host."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "IAM002",
+              "name": "Service-wide wildcard action",
+              "shortDescription": {
+                "text": "Service-wide wildcard action"
+              },
+              "help": {
+                "text": "List the specific actions needed."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "IAM004",
+              "name": "iam:PassRole on any role",
+              "shortDescription": {
+                "text": "iam:PassRole on any role"
+              },
+              "help": {
+                "text": "Scope PassRole to specific role ARNs and add an iam:PassedToService condition."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "NGX002",
+              "name": "Legacy TLS/SSL protocol enabled",
+              "shortDescription": {
+                "text": "Legacy TLS/SSL protocol enabled"
+              },
+              "help": {
+                "text": "Use `ssl_protocols TLSv1.2 TLSv1.3;`."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "NGX003",
+              "name": "Weak cipher suites allowed",
+              "shortDescription": {
+                "text": "Weak cipher suites allowed"
+              },
+              "help": {
+                "text": "Use the Mozilla intermediate cipher list and set `ssl_prefer_server_ciphers off;` for TLS 1.3."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "NGX010",
+              "name": "Alias path traversal (missing trailing slash on location)",
+              "shortDescription": {
+                "text": "Alias path traversal (missing trailing slash on location)"
+              },
+              "help": {
+                "text": "Make the location end with a slash: `location /static/ { alias /srv/app/static/; }`."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "SSH001",
+              "name": "Root login permitted",
+              "shortDescription": {
+                "text": "Root login permitted"
+              },
+              "help": {
+                "text": "Set `PermitRootLogin no` and use sudo from named accounts."
+              },
+              "properties": {
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "DKR002",
+              "name": "Base image not pinned",
+              "shortDescription": {
+                "text": "Base image not pinned"
+              },
+              "help": {
+                "text": "Pin a version tag, ideally with a digest: `FROM image:1.2.3@sha256:...`."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "DKR003",
+              "name": "ADD fetches a remote URL",
+              "shortDescription": {
+                "text": "ADD fetches a remote URL"
+              },
+              "help": {
+                "text": "Download in a RUN step and verify a checksum, or COPY a vetted local file."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "DKR008",
+              "name": "World-writable permissions",
+              "shortDescription": {
+                "text": "World-writable permissions"
+              },
+              "help": {
+                "text": "Grant only what the runtime user needs, e.g. `chown app:app` and `chmod 750`."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "DKR009",
+              "name": "SSH port exposed",
+              "shortDescription": {
+                "text": "SSH port exposed"
+              },
+              "help": {
+                "text": "Do not run sshd in containers. Use `docker exec` or `kubectl exec` for access."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "K8S009",
+              "name": "Image not pinned",
+              "shortDescription": {
+                "text": "Image not pinned"
+              },
+              "help": {
+                "text": "Pin a version tag and preferably a digest."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "K8S002",
+              "name": "Privilege escalation allowed",
+              "shortDescription": {
+                "text": "Privilege escalation allowed"
+              },
+              "help": {
+                "text": "Set `allowPrivilegeEscalation: false`."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CMP006",
+              "name": "Image not pinned",
+              "shortDescription": {
+                "text": "Image not pinned"
+              },
+              "help": {
+                "text": "Pin a version tag or digest."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "CMP004",
+              "name": "PostgreSQL port published on all interfaces",
+              "shortDescription": {
+                "text": "PostgreSQL port published on all interfaces"
+              },
+              "help": {
+                "text": "Bind to loopback (`127.0.0.1:5432:5432`) or drop the port mapping."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "NGX005",
+              "name": "HSTS header missing on TLS server",
+              "shortDescription": {
+                "text": "HSTS header missing on TLS server"
+              },
+              "help": {
+                "text": "Add `add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;`."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "NGX008",
+              "name": "Plain HTTP listener without HTTPS redirect",
+              "shortDescription": {
+                "text": "Plain HTTP listener without HTTPS redirect"
+              },
+              "help": {
+                "text": "Redirect port 80 to HTTPS: `return 301 https://$host$request_uri;`."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "NGX004",
+              "name": "Directory listing enabled",
+              "shortDescription": {
+                "text": "Directory listing enabled"
+              },
+              "help": {
+                "text": "Set `autoindex off;` unless the directory is meant to be public and browsable."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SSH002",
+              "name": "Password authentication enabled",
+              "shortDescription": {
+                "text": "Password authentication enabled"
+              },
+              "help": {
+                "text": "Set `PasswordAuthentication no` and use keys or certificates."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "SSH005",
+              "name": "Weak algorithms in ciphers",
+              "shortDescription": {
+                "text": "Weak algorithms in ciphers"
+              },
+              "help": {
+                "text": "Use the algorithm lists from ssh-audit or the Mozilla OpenSSH guideline."
+              },
+              "properties": {
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "K8S010",
+              "name": "Service account token auto-mounted",
+              "shortDescription": {
+                "text": "Service account token auto-mounted"
+              },
+              "help": {
+                "text": "Set `automountServiceAccountToken: false` unless the pod calls the Kubernetes API."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "K8S008",
+              "name": "Missing resource limits",
+              "shortDescription": {
+                "text": "Missing resource limits"
+              },
+              "help": {
+                "text": "Set `resources.limits` so one pod cannot starve the node."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "K8S012",
+              "name": "No seccomp profile",
+              "shortDescription": {
+                "text": "No seccomp profile"
+              },
+              "help": {
+                "text": "Set `seccompProfile: {type: RuntimeDefault}` on the pod securityContext."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "K8S004",
+              "name": "Writable root filesystem",
+              "shortDescription": {
+                "text": "Writable root filesystem"
+              },
+              "help": {
+                "text": "Set `readOnlyRootFilesystem: true` and mount emptyDir for paths that need writes."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "NGX001",
+              "name": "server_tokens is not off",
+              "shortDescription": {
+                "text": "server_tokens is not off"
+              },
+              "help": {
+                "text": "Add `server_tokens off;` in the http block so error pages and the Server header omit the version."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "NGX006",
+              "name": "X-Content-Type-Options header missing",
+              "shortDescription": {
+                "text": "X-Content-Type-Options header missing"
+              },
+              "help": {
+                "text": "Add `add_header X-Content-Type-Options \"nosniff\" always;`."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "NGX007",
+              "name": "No clickjacking protection header",
+              "shortDescription": {
+                "text": "No clickjacking protection header"
+              },
+              "help": {
+                "text": "Add `add_header Content-Security-Policy \"frame-ancestors 'self'\" always;` (or X-Frame-Options DENY)."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "NGX009",
+              "name": "Unlimited request body size",
+              "shortDescription": {
+                "text": "Unlimited request body size"
+              },
+              "help": {
+                "text": "Set a limit that matches the largest legitimate upload, e.g. `10m`."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "SSH004",
+              "name": "X11 forwarding enabled",
+              "shortDescription": {
+                "text": "X11 forwarding enabled"
+              },
+              "help": {
+                "text": "Set `X11Forwarding no` unless users need it."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "SSH006",
+              "name": "High MaxAuthTries",
+              "shortDescription": {
+                "text": "High MaxAuthTries"
+              },
+              "help": {
+                "text": "Set `MaxAuthTries 3` or 4."
+              },
+              "properties": {
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "DKR006",
+              "name": "No HEALTHCHECK",
+              "shortDescription": {
+                "text": "No HEALTHCHECK"
+              },
+              "help": {
+                "text": "Add a HEALTHCHECK, or rely on orchestrator probes and ignore this rule."
+              },
+              "properties": {
+                "security-severity": "0.0"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "K8S001",
+          "level": "error",
+          "message": {
+            "text": "Privileged container. Deployment/payments-api: api privileged: true. Fix: Remove `privileged: true`. Grant specific capabilities if truly needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S007",
+          "level": "error",
+          "message": {
+            "text": "hostPath volume. Deployment/payments-api: hostPath /var/run/docker.sock. Fix: Use a PersistentVolumeClaim, configMap, or emptyDir instead of mounting the node filesystem."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP002",
+          "level": "error",
+          "message": {
+            "text": "Docker socket mounted. service web: /var/run/docker.sock. Fix: Do not mount the Docker socket. It is root on the host. Use a socket proxy with a strict allowlist."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP001",
+          "level": "error",
+          "message": {
+            "text": "Privileged service. service agent: privileged: true. Fix: Remove `privileged: true` and add only the capabilities you need."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IAM001",
+          "level": "error",
+          "message": {
+            "text": "Full admin: Action * on Resource *. AppFullAccess. Fix: Replace with the specific actions and resource ARNs the workload uses. IAM Access Analyzer can generate a policy from CloudTrail activity."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/iam-policy.json"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IAM003",
+          "level": "error",
+          "message": {
+            "text": "Public principal without condition. PublicRead. Fix: Restrict Principal to specific accounts or add a Condition such as aws:SourceArn, aws:SourceAccount, or aws:PrincipalOrgID."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/iam-policy.json"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SSH003",
+          "level": "error",
+          "message": {
+            "text": "Empty passwords permitted. PermitEmptyPasswords yes. Fix: Set `PermitEmptyPasswords no`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/sshd_config"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR001",
+          "level": "error",
+          "message": {
+            "text": "Container runs as root. no USER instruction in final stage. Fix: Create an unprivileged user and add `USER app` (or a numeric UID) before CMD."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR004",
+          "level": "error",
+          "message": {
+            "text": "Secret-like value in ENV. ENV DB_PASSWORD=.... Fix: Use BuildKit secrets (`RUN --mount=type=secret`) or inject at runtime. ENV and ARG values persist in image history."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR005",
+          "level": "error",
+          "message": {
+            "text": "Pipe-to-shell install. curl -fsSL https://example.test/install.sh | bash. Fix: Download the script, verify its checksum or signature, then run it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 5
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S006",
+          "level": "error",
+          "message": {
+            "text": "hostNetwork enabled. Deployment/payments-api: hostNetwork: true. Fix: Remove `hostNetwork: true`. Host namespaces break the container boundary."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S003",
+          "level": "error",
+          "message": {
+            "text": "Container runs as UID 0. Deployment/payments-api: api runAsUser: 0. Fix: Run as a non-zero UID and set `runAsNonRoot: true`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S005",
+          "level": "error",
+          "message": {
+            "text": "Dangerous capability added. Deployment/payments-api: api adds NET_ADMIN, SYS_ADMIN. Fix: Drop the capability. Restricted profile allows only NET_BIND_SERVICE."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S011",
+          "level": "error",
+          "message": {
+            "text": "Secret in plain env value. Deployment/payments-api: api env DB_PASSWORD. Fix: Use `valueFrom.secretKeyRef` or a mounted secret."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 27
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP005",
+          "level": "error",
+          "message": {
+            "text": "Secret in plain environment value. service web: API_KEY. Fix: Use compose `secrets:` or an env file kept out of version control."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP005",
+          "level": "error",
+          "message": {
+            "text": "Secret in plain environment value. service db: POSTGRES_PASSWORD. Fix: Use compose `secrets:` or an env file kept out of version control."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP003",
+          "level": "error",
+          "message": {
+            "text": "Host network mode. service agent: network_mode: host. Fix: Use a bridge network and publish only the ports you need."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP007",
+          "level": "error",
+          "message": {
+            "text": "Dangerous capability added. service agent: SYS_ADMIN. Fix: Remove the capability, or isolate the service on its own host."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 22
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IAM002",
+          "level": "error",
+          "message": {
+            "text": "Service-wide wildcard action. DeployRoles: s3:*. Fix: List the specific actions needed."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/iam-policy.json"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "IAM004",
+          "level": "error",
+          "message": {
+            "text": "iam:PassRole on any role. DeployRoles. Fix: Scope PassRole to specific role ARNs and add an iam:PassedToService condition."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/iam-policy.json"
+                },
+                "region": {
+                  "startLine": 11
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX002",
+          "level": "error",
+          "message": {
+            "text": "Legacy TLS/SSL protocol enabled. ssl_protocols TLSv1 TLSv1.1 TLSv1.2. Fix: Use `ssl_protocols TLSv1.2 TLSv1.3;`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX003",
+          "level": "error",
+          "message": {
+            "text": "Weak cipher suites allowed. ssl_ciphers includes DES, RC4. Fix: Use the Mozilla intermediate cipher list and set `ssl_prefer_server_ciphers off;` for TLS 1.3."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX010",
+          "level": "error",
+          "message": {
+            "text": "Alias path traversal (missing trailing slash on location). location /static with alias /srv/app/static/. Fix: Make the location end with a slash: `location /static/ { alias /srv/app/static/; }`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SSH001",
+          "level": "error",
+          "message": {
+            "text": "Root login permitted. PermitRootLogin yes. Fix: Set `PermitRootLogin no` and use sudo from named accounts."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/sshd_config"
+                },
+                "region": {
+                  "startLine": 3
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR002",
+          "level": "warning",
+          "message": {
+            "text": "Base image not pinned. FROM node:latest. Fix: Pin a version tag, ideally with a digest: `FROM image:1.2.3@sha256:...`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR003",
+          "level": "warning",
+          "message": {
+            "text": "ADD fetches a remote URL. ADD https://example.test/tools/setup.sh /tmp/setup.sh. Fix: Download in a RUN step and verify a checksum, or COPY a vetted local file."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR008",
+          "level": "warning",
+          "message": {
+            "text": "World-writable permissions. mkdir -p /app/uploads && chmod 777 /app/uploads. Fix: Grant only what the runtime user needs, e.g. `chown app:app` and `chmod 750`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR009",
+          "level": "warning",
+          "message": {
+            "text": "SSH port exposed. EXPOSE 3000 22. Fix: Do not run sshd in containers. Use `docker exec` or `kubectl exec` for access."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 10
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S009",
+          "level": "warning",
+          "message": {
+            "text": "Image not pinned. Deployment/payments-api: api image registry.example.test/payments-api:latest. Fix: Pin a version tag and preferably a digest."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S002",
+          "level": "warning",
+          "message": {
+            "text": "Privilege escalation allowed. Deployment/payments-api: api allowPrivilegeEscalation not false. Fix: Set `allowPrivilegeEscalation: false`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP006",
+          "level": "warning",
+          "message": {
+            "text": "Image not pinned. service web: registry.example.test/shop-web. Fix: Pin a version tag or digest."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "CMP004",
+          "level": "warning",
+          "message": {
+            "text": "PostgreSQL port published on all interfaces. service db: 5432:5432. Fix: Bind to loopback (`127.0.0.1:5432:5432`) or drop the port mapping."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/docker-compose.yml"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX005",
+          "level": "warning",
+          "message": {
+            "text": "HSTS header missing on TLS server. no add_header Strict-Transport-Security. Fix: Add `add_header Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX008",
+          "level": "warning",
+          "message": {
+            "text": "Plain HTTP listener without HTTPS redirect. listen 80 with no `return 301 https://...`. Fix: Redirect port 80 to HTTPS: `return 301 https://$host$request_uri;`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX004",
+          "level": "warning",
+          "message": {
+            "text": "Directory listing enabled. autoindex on. Fix: Set `autoindex off;` unless the directory is meant to be public and browsable."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 21
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SSH002",
+          "level": "warning",
+          "message": {
+            "text": "Password authentication enabled. PasswordAuthentication yes. Fix: Set `PasswordAuthentication no` and use keys or certificates."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/sshd_config"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SSH005",
+          "level": "warning",
+          "message": {
+            "text": "Weak algorithms in ciphers. -cbc, 3des. Fix: Use the algorithm lists from ssh-audit or the Mozilla OpenSSH guideline."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/sshd_config"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SSH005",
+          "level": "warning",
+          "message": {
+            "text": "Weak algorithms in macs. hmac-md5, hmac-sha1. Fix: Use the algorithm lists from ssh-audit or the Mozilla OpenSSH guideline."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/sshd_config"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S010",
+          "level": "note",
+          "message": {
+            "text": "Service account token auto-mounted. Deployment/payments-api: automountServiceAccountToken not false. Fix: Set `automountServiceAccountToken: false` unless the pod calls the Kubernetes API."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 15
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S008",
+          "level": "note",
+          "message": {
+            "text": "Missing resource limits. Deployment/payments-api: api has no cpu/memory limits. Fix: Set `resources.limits` so one pod cannot starve the node."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S012",
+          "level": "note",
+          "message": {
+            "text": "No seccomp profile. Deployment/payments-api: api seccompProfile not set. Fix: Set `seccompProfile: {type: RuntimeDefault}` on the pod securityContext."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S004",
+          "level": "note",
+          "message": {
+            "text": "Writable root filesystem. Deployment/payments-api: api readOnlyRootFilesystem not true. Fix: Set `readOnlyRootFilesystem: true` and mount emptyDir for paths that need writes."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "K8S005",
+          "level": "note",
+          "message": {
+            "text": "Capabilities not dropped. Deployment/payments-api: api does not drop ALL. Fix: Add `capabilities: {drop: [ALL]}`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/deployment.yaml"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX001",
+          "level": "note",
+          "message": {
+            "text": "server_tokens is not off. server_tokens not set (defaults to on). Fix: Add `server_tokens off;` in the http block so error pages and the Server header omit the version."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX006",
+          "level": "note",
+          "message": {
+            "text": "X-Content-Type-Options header missing. no add_header X-Content-Type-Options. Fix: Add `add_header X-Content-Type-Options \"nosniff\" always;`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX007",
+          "level": "note",
+          "message": {
+            "text": "No clickjacking protection header. neither Content-Security-Policy frame-ancestors nor X-Frame-Options is set. Fix: Add `add_header Content-Security-Policy \"frame-ancestors 'self'\" always;` (or X-Frame-Options DENY)."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "NGX009",
+          "level": "note",
+          "message": {
+            "text": "Unlimited request body size. client_max_body_size 0. Fix: Set a limit that matches the largest legitimate upload, e.g. `10m`."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/nginx.conf"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SSH004",
+          "level": "note",
+          "message": {
+            "text": "X11 forwarding enabled. X11Forwarding yes. Fix: Set `X11Forwarding no` unless users need it."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/sshd_config"
+                },
+                "region": {
+                  "startLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "SSH006",
+          "level": "note",
+          "message": {
+            "text": "High MaxAuthTries. MaxAuthTries 10. Fix: Set `MaxAuthTries 3` or 4."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/sshd_config"
+                },
+                "region": {
+                  "startLine": 7
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "DKR006",
+          "level": "note",
+          "message": {
+            "text": "No HEALTHCHECK. no HEALTHCHECK instruction. Fix: Add a HEALTHCHECK, or rely on orchestrator probes and ignore this rule."
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/configs/insecure/Dockerfile"
+                },
+                "region": {
+                  "startLine": 2
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

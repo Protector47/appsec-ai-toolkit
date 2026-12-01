@@ -1,0 +1,64 @@
+{
+  "SchemaVersion": 2,
+  "ArtifactName": "shop-api:2.4.0",
+  "ArtifactType": "container_image",
+  "Results": [
+    {
+      "Target": "requirements.txt",
+      "Class": "lang-pkgs",
+      "Type": "pip",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-56326",
+          "PkgName": "jinja2",
+          "InstalledVersion": "3.1.2",
+          "FixedVersion": "3.1.5",
+          "Severity": "HIGH",
+          "Title": "jinja2: sandbox breakout through indirect reference to format method",
+          "CweIDs": ["CWE-693"],
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-56326"
+        }
+      ]
+    },
+    {
+      "Target": "shop-api:2.4.0 (debian 12.5)",
+      "Class": "os-pkgs",
+      "Type": "debian",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2024-2961",
+          "PkgName": "libc6",
+          "InstalledVersion": "2.36-9+deb12u4",
+          "FixedVersion": "2.36-9+deb12u6",
+          "Severity": "HIGH",
+          "Title": "glibc: Out of bounds write in iconv may lead to remote code execution"
+        },
+        {
+          "VulnerabilityID": "CVE-2023-45853",
+          "PkgName": "zlib1g",
+          "InstalledVersion": "1:1.2.13.dfsg-1",
+          "FixedVersion": "",
+          "Severity": "CRITICAL",
+          "Title": "zlib: integer overflow in zipOpenNewFileInZip4_6 (minizip)"
+        }
+      ]
+    },
+    {
+      "Target": "Dockerfile",
+      "Class": "config",
+      "Type": "dockerfile",
+      "Misconfigurations": [
+        {
+          "ID": "DS002",
+          "AVDID": "AVD-DS-0002",
+          "Title": "Image user should not be 'root'",
+          "Message": "Specify at least 1 USER command in Dockerfile with non-root user as argument",
+          "Resolution": "Add 'USER <non root user name>' line to the Dockerfile",
+          "Severity": "HIGH",
+          "Status": "FAIL",
+          "CauseMetadata": {"StartLine": 1, "EndLine": 1}
+        }
+      ]
+    }
+  ]
+}
